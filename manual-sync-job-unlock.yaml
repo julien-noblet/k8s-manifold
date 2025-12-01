@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: manyfold-sync-force-resync-unlock
+  namespace: manyfold
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: rclone-sync
+          image: rclone/rclone:latest
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "Suppression du fichier de lock..."
+              rm -f /var/lib/rclone/bisync/*.lck
+              echo "Lancement de la synchronisation..."
+              /scripts/sync.sh
+          env:
+            - name: FORCE_RESYNC
+              value: "true"
+            - name: RCLONE_CONFIG
+              value: "/.config/rclone/rclone.conf"
+            - name: ONEDRIVE_PATH
+              value: "OneDrive:/3D/manifolds"
+            - name: LOCAL_PATH
+              value: "/libraries/manyfold"
+            - name: SYNC_DIRECTION
+              value: "bidirectional"
+            - name: BISYNC_WORKDIR
+              value: "/var/lib/rclone/bisync"
+          volumeMounts:
+            - name: libraries
+              mountPath: /libraries
+            - name: rclone-config
+              mountPath: /.config/rclone
+              readOnly: true
+            - name: sync-script
+              mountPath: /scripts
+              readOnly: true
+            - name: bisync-workdir
+              mountPath: /var/lib/rclone/bisync
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+      volumes:
+        - name: libraries
+          persistentVolumeClaim:
+            claimName: manyfold-libraries-pvc
+        - name: rclone-config
+          secret:
+            secretName: rclone-config
+        - name: sync-script
+          configMap:
+            name: manyfold-rclone-sync-script
+            defaultMode: 0755
+        - name: bisync-workdir
+          persistentVolumeClaim:
+            claimName: manyfold-bisync-workdir-pvc

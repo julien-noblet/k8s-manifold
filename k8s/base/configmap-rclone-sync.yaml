@@ -14,7 +14,7 @@ data:
     echo "========================================="
 
     ONEDRIVE_PATH="${ONEDRIVE_PATH:-OneDrive:/3D/manifolds}"
-    LOCAL_PATH="${LOCAL_PATH:-/libraries}"
+    LOCAL_PATH="${LOCAL_PATH:-/libraries/manyfold}"
     SYNC_DIRECTION="${SYNC_DIRECTION:-from-onedrive}"
     
     # Vérifier que le répertoire local existe
