@@ -23,7 +23,7 @@ spec:
           securityContext:
             runAsUser: 1000 # Manyfold utilise PUID 1000
             runAsGroup: 1000
-            fsGroup: 1000
+            # fsGroup: 1000
           containers:
             - name: rclone-sync
               image: rclone/rclone:latest
@@ -45,7 +45,7 @@ spec:
                 - name: ONEDRIVE_PATH
                   value: "OneDrive:/3D/manifolds"
                 - name: LOCAL_PATH
-                  value: "/libraries"
+                  value: "/libraries/manifolds"
                 - name: SYNC_DIRECTION
                   value: "bidirectional" # ou "from-onedrive" selon votre besoin
                 - name: BISYNC_WORKDIR
