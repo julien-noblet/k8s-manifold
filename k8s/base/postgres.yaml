@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: manyfold-postgres
+  namespace: manyfold
+  labels:
+    app: manyfold-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: manyfold-postgres
+  template:
+    metadata:
+      labels:
+        app: manyfold-postgres
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3spi
+      containers:
+        - name: postgres
+          image: pgautoupgrade/pgautoupgrade:15-alpine
+          env:
+            - name: POSTGRES_USER
+              value: "manyfold"
+            - name: POSTGRES_DB
+              value: "manyfold"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: manyfold-secrets
+                  key: POSTGRES_PASSWORD
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data/
+          resources:
+            limits:
+              cpu: "0.5"
+              memory: "512Mi"
+            requests:
+              cpu: "0.1"
+              memory: "128Mi"
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: manyfold-postgres-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: manyfold-postgres
+  namespace: manyfold
+spec:
+  selector:
+    app: manyfold-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

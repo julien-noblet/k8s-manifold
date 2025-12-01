@@ -1,0 +1,112 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: manyfold-rclone-sync-script
+  namespace: manyfold
+data:
+  sync.sh: |
+    #!/bin/sh
+    set -e
+    
+    echo "========================================="
+    echo "Début de la synchronisation Manyfold Libraries"
+    echo "Date: $(date)"
+    echo "========================================="
+
+    ONEDRIVE_PATH="${ONEDRIVE_PATH:-OneDrive:/3D/manifolds}"
+    LOCAL_PATH="${LOCAL_PATH:-/libraries}"
+    SYNC_DIRECTION="${SYNC_DIRECTION:-from-onedrive}"
+    
+    # Vérifier que le répertoire local existe
+    if [ ! -d "$LOCAL_PATH" ]; then
+      echo "ERREUR: Le répertoire $LOCAL_PATH n'existe pas!"
+      exit 1
+    fi
+    
+    # Vérifier la connectivité OneDrive
+    echo "Vérification de la connexion à OneDrive..."
+    if ! rclone lsd OneDrive: > /dev/null 2>&1; then
+      echo "ERREUR: Impossible de se connecter à OneDrive!"
+      exit 1
+    fi
+    
+    echo "Connexion à OneDrive réussie!"
+    
+    # Synchronisation selon la direction
+    case "$SYNC_DIRECTION" in
+      "to-onedrive")
+        echo "Synchronisation: Local -> OneDrive"
+        rclone sync "$LOCAL_PATH" "$ONEDRIVE_PATH" \
+          --log-level INFO \
+          --stats 30s \
+          --transfers 4 \
+          --checkers 8 \
+          --exclude ".DS_Store" \
+          --exclude "Thumbs.db" \
+          --exclude "*.tmp" \
+          --exclude "*.part"
+        ;;
+      
+      "from-onedrive")
+        echo "Synchronisation: OneDrive -> Local"
+        rclone sync "$ONEDRIVE_PATH" "$LOCAL_PATH" \
+          --log-level INFO \
+          --stats 30s \
+          --transfers 4 \
+          --checkers 8 \
+          --exclude ".DS_Store" \
+          --exclude "Thumbs.db" \
+          --exclude "*.tmp" \
+          --exclude "*.part"
+        ;;
+      
+      "bidirectional")
+        echo "Synchronisation bidirectionnelle avec bisync"
+        # Le dossier de travail bisync doit être persistant
+        BISYNC_WORKDIR="${BISYNC_WORKDIR:-/var/lib/rclone/bisync}"
+        mkdir -p "$BISYNC_WORKDIR"
+
+        # Première synchronisation: créer les métadonnées bisync si nécessaire
+        # On utilise --resync si le dossier de travail est vide (première exécution)
+        if [ -z "$(ls -A $BISYNC_WORKDIR)" ]; then
+          echo "Initialisation de bisync (resync)..."
+          rclone bisync "$LOCAL_PATH" "$ONEDRIVE_PATH" \
+            --resync \
+            --verbose \
+            --workdir "$BISYNC_WORKDIR" \
+            --exclude ".DS_Store" \
+            --exclude "Thumbs.db"
+        else
+          echo "Synchronisation bidirectionnelle..."
+          rclone bisync "$LOCAL_PATH" "$ONEDRIVE_PATH" \
+            --verbose \
+            --workdir "$BISYNC_WORKDIR" \
+            --check-access \
+            --max-delete 10 \
+            --conflict-resolve newer \
+            --conflict-loser num \
+            --exclude ".DS_Store" \
+            --exclude "Thumbs.db"
+        fi
+        ;;
+      
+      *)
+        echo "ERREUR: Direction de synchronisation invalide: $SYNC_DIRECTION"
+        exit 1
+        ;;
+    esac
+    
+    SYNC_EXIT_CODE=$?
+    
+    if [ $SYNC_EXIT_CODE -eq 0 ]; then
+      echo "========================================="
+      echo "Synchronisation terminée avec succès!"
+      echo "Date: $(date)"
+      echo "========================================="
+    else
+      echo "========================================="
+      echo "ERREUR: La synchronisation a échoué avec le code $SYNC_EXIT_CODE"
+      echo "Date: $(date)"
+      echo "========================================="
+      exit $SYNC_EXIT_CODE
+    fi

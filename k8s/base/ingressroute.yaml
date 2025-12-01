@@ -1,0 +1,30 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: manyfold-ingress
+  namespace: manyfold
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`manyfold.local`) || Host(`manyfold3d.local`)
+      kind: Rule
+      services:
+        - name: manyfold
+          port: 3214
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: manyfold-ingress-secure
+  namespace: manyfold
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`manyfold.local`) || Host(`manyfold3d.local`)
+      kind: Rule
+      services:
+        - name: manyfold
+          port: 3214
+  tls: {}

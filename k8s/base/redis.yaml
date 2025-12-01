@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: manyfold-redis
+  namespace: manyfold
+  labels:
+    app: manyfold-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: manyfold-redis
+  template:
+    metadata:
+      labels:
+        app: manyfold-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:alpine
+          ports:
+            - containerPort: 6379
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "0.25"
+              memory: "128Mi"
+            requests:
+              cpu: "0.05"
+              memory: "32Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: manyfold-redis
+  namespace: manyfold
+spec:
+  selector:
+    app: manyfold-redis
+  ports:
+    - port: 6379
+      targetPort: 6379

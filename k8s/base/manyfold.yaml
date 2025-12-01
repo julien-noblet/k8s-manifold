@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: manyfold
+  namespace: manyfold
+  labels:
+    app: manyfold
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: manyfold
+  template:
+    metadata:
+      labels:
+        app: manyfold
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3spi
+      containers:
+        - name: manyfold
+          image: ghcr.io/manyfold3d/manyfold:latest
+          ports:
+            - containerPort: 3214
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: "Europe/Paris"
+            - name: DATABASE_ADAPTER
+              value: "postgresql"
+            - name: DATABASE_HOST
+              value: "manyfold-postgres"
+            - name: DATABASE_PORT
+              value: "5432"
+            - name: DATABASE_USER
+              value: "manyfold"
+            - name: DATABASE_NAME
+              value: "manyfold"
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: manyfold-secrets
+                  key: DATABASE_PASSWORD
+            - name: REDIS_URL
+              value: "redis://manyfold-redis:6379/1"
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: manyfold-secrets
+                  key: SECRET_KEY_BASE
+            - name: DEFAULT_WORKER_CONCURRENCY
+              value: "1"
+            - name: MULTIUSER
+              value: "enable"
+          volumeMounts:
+            - name: libraries
+              mountPath: /libraries
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3214
+            initialDelaySeconds: 300
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3214
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: libraries
+          persistentVolumeClaim:
+            claimName: manyfold-libraries-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: manyfold
+  namespace: manyfold
+spec:
+  selector:
+    app: manyfold
+  ports:
+    - port: 3214
+      targetPort: 3214
