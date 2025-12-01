@@ -19,8 +19,8 @@ data:
     
     # Vérifier que le répertoire local existe
     if [ ! -d "$LOCAL_PATH" ]; then
-      echo "ERREUR: Le répertoire $LOCAL_PATH n'existe pas!"
-      exit 1
+      echo "Le répertoire $LOCAL_PATH n'existe pas, création..."
+      mkdir -p "$LOCAL_PATH"
     fi
     
     # Vérifier la connectivité OneDrive
@@ -67,8 +67,8 @@ data:
         mkdir -p "$BISYNC_WORKDIR"
 
         # Première synchronisation: créer les métadonnées bisync si nécessaire
-        # On utilise --resync si le dossier de travail est vide (première exécution)
-        if [ -z "$(ls -A $BISYNC_WORKDIR)" ]; then
+        # On utilise --resync si le dossier de travail est vide (première exécution) ou si FORCE_RESYNC est défini
+        if [ -z "$(ls -A $BISYNC_WORKDIR)" ] || [ "$FORCE_RESYNC" = "true" ]; then
           echo "Initialisation de bisync (resync)..."
           rclone bisync "$LOCAL_PATH" "$ONEDRIVE_PATH" \
             --resync \
