@@ -3,6 +3,6 @@
 # trackTag: the tag to follow (e.g. latest, stable, v1.x)
 images:
   - name: ghcr.io/manyfold3d/manyfold
-    trackTag: v0.126.0
+    trackTag: 0.129.4
   - name: redis
     trackTag: 7.2-alpine
