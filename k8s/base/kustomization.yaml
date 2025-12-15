@@ -12,9 +12,4 @@ resources:
 - ingressroute.yaml
 - configmap-rclone-sync.yaml
 - cronjob-sync.yaml
-images:
-- name: ghcr.io/manyfold3d/manyfold
-  newName: ghcr.io/manyfold3d/manyfold
-  newTag: v0.126.0
-- name: redis
-  newName: redis@sha256:8939c1e45ebd9585e6088d47e54c41c16ace6d159dd5038d5770b7531e797c0e
+
