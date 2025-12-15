@@ -19,7 +19,7 @@ spec:
         kubernetes.io/hostname: k3spi
       containers:
         - name: manyfold
-          image: ghcr.io/manyfold3d/manyfold:v0.126.0
+          image: ghcr.io/manyfold3d/manyfold:v0.129.4
           ports:
             - containerPort: 3214
           env:
