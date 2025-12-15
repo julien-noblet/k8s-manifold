@@ -6,6 +6,8 @@ metadata:
 spec:
   template:
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3spi
       restartPolicy: OnFailure
       securityContext:
         runAsUser: 1000
