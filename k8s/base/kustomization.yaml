@@ -1,25 +1,20 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
-  - namespace.yaml
-  - sealed-secrets.yaml
-  - sealed-secret-rclone.yaml
-  - pvcs.yaml
-  - pvc-bisync.yaml
-  - postgres.yaml
-  - redis.yaml
-  - manyfold.yaml
-  - ingressroute.yaml
-  - configmap-rclone-sync.yaml
-  - cronjob-sync.yaml
-
+- namespace.yaml
+- sealed-secrets.yaml
+- sealed-secret-rclone.yaml
+- pvcs.yaml
+- pvc-bisync.yaml
+- postgres.yaml
+- redis.yaml
+- manyfold.yaml
+- ingressroute.yaml
+- configmap-rclone-sync.yaml
+- cronjob-sync.yaml
 images:
-  - name: ghcr.io/manyfold3d/manyfold
-    newName: ghcr.io/manyfold3d/manyfold
-    newTag: v0.126.0
-  - name: redis
-    newName: redis
-    newTag: 7.2-alpine
-
-
+- name: ghcr.io/manyfold3d/manyfold
+  newName: ghcr.io/manyfold3d/manyfold
+  newTag: v0.126.0
+- name: redis
+  newName: redis@sha256:8939c1e45ebd9585e6088d47e54c41c16ace6d159dd5038d5770b7531e797c0e
