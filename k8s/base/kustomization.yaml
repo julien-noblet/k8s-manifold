@@ -14,3 +14,12 @@ resources:
   - configmap-rclone-sync.yaml
   - cronjob-sync.yaml
 
+images:
+  - name: ghcr.io/manyfold3d/manyfold
+    newName: ghcr.io/manyfold3d/manyfold
+    newTag: v0.126.0
+  - name: redis
+    newName: redis
+    newTag: 7.2-alpine
+
+

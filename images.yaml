@@ -1,0 +1,8 @@
+# Images to track for automated updates by the GitHub Action
+# name: full repository name (including registry if needed)
+# trackTag: the tag to follow (e.g. latest, stable, v1.x)
+images:
+  - name: ghcr.io/manyfold3d/manyfold
+    trackTag: v0.126.0
+  - name: redis
+    trackTag: 7.2-alpine
