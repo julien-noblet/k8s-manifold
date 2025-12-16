@@ -15,6 +15,7 @@ spec:
       labels:
         app: manyfold
     spec:
+      revisionHistoryLimit: 3
       nodeSelector:
         kubernetes.io/hostname: k3spi
       containers:

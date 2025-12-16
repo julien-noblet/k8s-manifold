@@ -15,6 +15,7 @@ spec:
       labels:
         app: manyfold-redis
     spec:
+      revisionHistoryLimit: 2
       containers:
         - name: redis
           image: redis:7.2-alpine
