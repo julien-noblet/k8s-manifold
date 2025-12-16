@@ -81,7 +81,6 @@ data:
           rclone bisync "$LOCAL_PATH" "$ONEDRIVE_PATH" \
             --verbose \
             --workdir "$BISYNC_WORKDIR" \
-            --check-access \
             --max-delete 10 \
             --conflict-resolve newer \
             --conflict-loser num \
