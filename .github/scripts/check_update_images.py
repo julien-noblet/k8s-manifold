@@ -57,23 +57,18 @@ def main():
             # The definition in images.yaml should match kustomization.yaml name
             if img.get('name') == name:
                 found = True
-                # We update digest by setting newName to name@digest and clearing newTag if present
-                # or we can use digest field if kustomize supports it, but name@digest is robust
-                # The reference script used newName = name@digest. 
-                # Note: If we use name@digest, we should remove 'newTag' to ensure digest is used.
                 
-                # Construct newName with digest
-                newName = f"{name}@{digest}"
+                currentDigest = img.get('digest')
                 
-                currentNewName = img.get('newName')
-                # If currentNewName implies a digest (contains @sha256), compare it.
-                # If currently using tag (newTag), we want to switch to digest.
-                
-                if currentNewName != newName:
+                if currentDigest != digest:
                     print(f"-> Updating pinned digest for {name} -> {digest}")
-                    img['newName'] = newName
+                    img['digest'] = digest
+                    # Remove newTag if present
                     if 'newTag' in img:
-                        del img['newTag'] # Remove tag to enforce digest
+                        del img['newTag']
+                    # Remove newName if it was used for digest pinning (contains @)
+                    if 'newName' in img and '@' in img['newName']:
+                        del img['newName']
                     changed = True
                 else:
                     print(f"-> No change for {name}")
@@ -81,7 +76,7 @@ def main():
         if not found:
             # Add new entry if not in kustomization (optional, but good for sync)
             print(f"-> Adding new pin for {name} -> {digest}")
-            images_block.append({'name': name, 'newName': f"{name}@{digest}"})
+            images_block.append({'name': name, 'digest': digest})
             changed = True
 
     if changed:
