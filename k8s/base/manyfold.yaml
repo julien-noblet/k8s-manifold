@@ -53,7 +53,7 @@ spec:
                   name: manyfold-secrets
                   key: SECRET_KEY_BASE
             - name: DEFAULT_WORKER_CONCURRENCY
-              value: "1"
+              value: "2"
             - name: MULTIUSER
               value: "enabled"
           volumeMounts:
