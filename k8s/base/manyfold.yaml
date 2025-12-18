@@ -55,7 +55,7 @@ spec:
             - name: DEFAULT_WORKER_CONCURRENCY
               value: "1"
             - name: MULTIUSER
-              value: "enable"
+              value: "enabled"
           volumeMounts:
             - name: libraries
               mountPath: /libraries
