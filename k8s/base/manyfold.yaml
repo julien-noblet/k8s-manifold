@@ -7,6 +7,7 @@ metadata:
     app: manyfold
 spec:
   replicas: 1
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app: manyfold
@@ -15,7 +16,6 @@ spec:
       labels:
         app: manyfold
     spec:
-      revisionHistoryLimit: 3
       nodeSelector:
         kubernetes.io/hostname: k3spi
       containers:
