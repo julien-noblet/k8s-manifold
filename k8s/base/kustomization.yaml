@@ -14,6 +14,6 @@ resources:
 - cronjob-sync.yaml
 images:
 - name: ghcr.io/manyfold3d/manyfold
-  digest: sha256:a21cf0a4c3b2d09bf682379e555a491d2311c03b885052b021bf8f34fa160be1
+  digest: sha256:cd15bc7670c639caaa75284f46a8a19133115836d72a65e61f4bd9d31eef7cd2
 - name: redis
   digest: sha256:5f8bafd0669a697ee564ad825c2a63e6b60b0a67c02b0089f8a250051ab6fe85
