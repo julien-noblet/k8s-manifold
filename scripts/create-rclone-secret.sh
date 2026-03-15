@@ -27,7 +27,7 @@ kubectl create secret generic rclone-config \
     --dry-run=client -o yaml | \
 kubeseal \
     --format=yaml \
-    --controller-name=sealed-secrets-controller \
+    --controller-name=sealed-secrets \
     --controller-namespace=kube-system > k8s/base/sealed-secret-rclone.yaml
 
 echo "✅ SealedSecret généré avec succès dans k8s/base/sealed-secret-rclone.yaml"

@@ -26,7 +26,7 @@ kubectl create secret generic manyfold-secrets \
     --dry-run=client -o yaml | \
 kubeseal \
     --format=yaml \
-    --controller-name=sealed-secrets-controller \
+    --controller-name=sealed-secrets \
     --controller-namespace=kube-system > k8s/base/sealed-secrets.yaml
 
 echo "✅ SealedSecret généré avec succès dans k8s/base/sealed-secrets.yaml"
