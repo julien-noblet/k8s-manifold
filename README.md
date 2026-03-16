@@ -36,7 +36,15 @@ cd k8s-manifold
 
 ### 2. Deploy via ArgoCD (Recommended)
 
-Register the application in ArgoCD:
+Configure repository credentials, then register the application in ArgoCD:
+
+```bash
+cp argocd/repository-secret.template.yaml argocd/repository-secret.yaml
+# Edit argocd/repository-secret.yaml and replace REPLACE_WITH_YOUR_PRIVATE_KEY
+kubectl apply -f argocd/repository-secret.yaml
+```
+
+Then register the application:
 
 ```bash
 kubectl apply -f argocd/application.yaml
@@ -57,7 +65,8 @@ kubectl apply -k k8s/overlays/prod
 ```
 k8s-manifold/
 ├── argocd/
-│   └── application.yaml           # ArgoCD Application manifest
+│   ├── application.yaml           # ArgoCD Application manifest
+│   └── repository-secret.template.yaml # ArgoCD private Git repository credentials template
 ├── k8s/
 │   ├── base/                      # Kustomize base manifests
 │   │   ├── namespace.yaml
