@@ -26,6 +26,8 @@ spec:
               value: "manyfold"
             - name: POSTGRES_DB
               value: "manyfold"
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
