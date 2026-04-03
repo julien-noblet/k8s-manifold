@@ -20,7 +20,7 @@ spec:
             app: manyfold-sync
         spec:
           nodeSelector:
-            kubernetes.io/hostname: k3spi
+            kubernetes.io/hostname: aspire3
           restartPolicy: OnFailure
           securityContext:
             runAsUser: 1000 # Manyfold utilise PUID 1000

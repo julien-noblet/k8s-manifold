@@ -123,11 +123,11 @@ You'll be prompted to set up your OneDrive authentication.
 
 ### 3. Node Affinity
 
-By default, all workloads are scheduled on `k3spi` node:
+By default, all workloads are scheduled on `aspire3` node:
 
 ```yaml
 nodeSelector:
-  kubernetes.io/hostname: k3spi
+  kubernetes.io/hostname: aspire3
 ```
 
 Modify this in the respective manifest files to match your node names.

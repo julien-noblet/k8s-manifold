@@ -17,7 +17,7 @@ spec:
         app: manyfold-postgres
     spec:
       nodeSelector:
-        kubernetes.io/hostname: k3spi
+        kubernetes.io/hostname: aspire3
       containers:
         - name: postgres
           image: pgautoupgrade/pgautoupgrade:15-alpine

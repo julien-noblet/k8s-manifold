@@ -10,7 +10,7 @@ spec:
       successfulJobsHistoryLimit: 1
       revisionHistoryLimit: 1
       nodeSelector:
-        kubernetes.io/hostname: k3spi
+        kubernetes.io/hostname: aspire3
       restartPolicy: OnFailure
       securityContext:
         runAsUser: 1000

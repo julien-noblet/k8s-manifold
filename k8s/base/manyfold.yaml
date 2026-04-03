@@ -17,7 +17,7 @@ spec:
         app: manyfold
     spec:
       nodeSelector:
-        kubernetes.io/hostname: k3spi
+        kubernetes.io/hostname: aspire3
       containers:
         - name: manyfold
           image: ghcr.io/manyfold3d/manyfold:0.129.4
