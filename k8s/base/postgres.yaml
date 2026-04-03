@@ -20,7 +20,7 @@ spec:
         kubernetes.io/hostname: aspire3
       containers:
         - name: postgres
-          image: pgautoupgrade/pgautoupgrade:15-alpine
+          image: pgautoupgrade/pgautoupgrade:16-alpine
           env:
             - name: POSTGRES_USER
               value: "manyfold"

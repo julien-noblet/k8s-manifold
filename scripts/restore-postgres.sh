@@ -7,10 +7,13 @@ if [[ $# -lt 1 ]]; then
 fi
 
 DUMP_PATH="$1"
-TARGET_HOST="${PGHOST:-localhost}"
-TARGET_PORT="${PGPORT:-5432}"
-TARGET_USER="${PGUSER:-manyfold}"
-TARGET_DB="${PGDATABASE:-manyfold}"
+NAMESPACE="${NAMESPACE:-manyfold}"
+DEPLOYMENT_NAME="${DEPLOYMENT_NAME:-manyfold-postgres}"
+TARGET_HOST="${PGHOST:-${POSTGRES_HOST:-localhost}}"
+TARGET_PORT="${PGPORT:-${POSTGRES_PORT:-5432}}"
+TARGET_USER="${PGUSER:-${POSTGRES_USER:-}}"
+TARGET_DB="${PGDATABASE:-${POSTGRES_DB:-}}"
+TARGET_PASSWORD="${PGPASSWORD:-${POSTGRES_PASSWORD:-}}"
 TEMP_DUMP=""
 
 if [[ "$DUMP_PATH" != /* ]]; then
@@ -22,13 +25,45 @@ if [[ ! -f "$DUMP_PATH" ]]; then
     exit 1
 fi
 
-if ! command -v pg_restore &> /dev/null; then
-    echo "Erreur: pg_restore n'est pas installé."
-    exit 1
+get_env_from_deployment() {
+    local env_name="$1"
+
+    if ! command -v kubectl &> /dev/null; then
+        return 0
+    fi
+
+    kubectl exec -n "$NAMESPACE" "deploy/$DEPLOYMENT_NAME" -- sh -c "printf '%s' \"\${$env_name:-}\"" 2>/dev/null || true
+}
+
+if [[ -z "$TARGET_USER" ]]; then
+    TARGET_USER="$(get_env_from_deployment POSTGRES_USER)"
 fi
+
+if [[ -z "$TARGET_DB" ]]; then
+    TARGET_DB="$(get_env_from_deployment POSTGRES_DB)"
+fi
+
+if [[ -z "$TARGET_PASSWORD" ]]; then
+    TARGET_PASSWORD="$(get_env_from_deployment POSTGRES_PASSWORD)"
+fi
+
+if [[ -z "$TARGET_USER" ]]; then
+    TARGET_USER="manyfold"
+fi
+
+if [[ -z "$TARGET_DB" ]]; then
+    TARGET_DB="manyfold"
+fi
+
+export PGPASSWORD="$TARGET_PASSWORD"
 
 if ! command -v psql &> /dev/null; then
     echo "Erreur: psql n'est pas installé."
+    exit 1
+fi
+
+if ! command -v pg_restore &> /dev/null; then
+    echo "Erreur: pg_restore n'est pas installé."
     exit 1
 fi
 
