@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-JOB_NAME="manyfold-sync-resync"
+JOB_NAME="manyfold-sync-force-resync"
 NAMESPACE="manyfold"
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 YAML_PATH="$SCRIPT_DIR/../manual-sync-job.yaml"
@@ -9,7 +9,7 @@ YAML_PATH="$SCRIPT_DIR/../manual-sync-job.yaml"
 echo "Suppression de l'ancien job s'il existe..."
 kubectl delete job $JOB_NAME -n $NAMESPACE --ignore-not-found
 
-echo "Lancement du job de déverrouillage..."
+echo "Lancement du job de resynchronisation..."
 kubectl apply -f "$YAML_PATH"
 
 echo "Job lancé ! Pour suivre les logs :"
