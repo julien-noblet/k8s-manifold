@@ -16,4 +16,4 @@ images:
 - name: ghcr.io/manyfold3d/manyfold
   digest: sha256:d60367fdd4e58730e4a1aaeee68d39279459ee1973d53309460aab97db7d6590
 - name: redis
-  digest: sha256:fd528f3fd1c399d0b07e808074d3cc030405bf842c9889a59d9cf1acb549f97e
+  digest: sha256:730b5dcdfe78c43fc2846297c65dac4c27ef224077d0282ff6417204a8ad2f98
