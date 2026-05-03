@@ -46,7 +46,7 @@ spec:
             - name: LOCAL_PATH
               value: "/libraries/manyfold"
             - name: SYNC_DIRECTION
-              value: "bidirectional"
+              value: "to-onedrive"
             - name: BISYNC_WORKDIR
               value: "/var/lib/rclone/bisync"
           volumeMounts:
