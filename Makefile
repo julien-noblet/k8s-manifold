@@ -4,23 +4,23 @@ NAMESPACE ?= manyfold
 JOB_NAME ?= manyfold-sync-force-resync
 MANUAL_SYNC_MANIFEST ?= manual-sync-job.yaml
 
-.PHONY: help ManualSync OneDrive_to_local local_to_OneDrive
+.PHONY: help ManualSync Gdrive_to_local local_to_Gdrive
 
 help:
 	@echo "Cibles disponibles:"
-	@echo "  make OneDrive_to_local    # Synchronisation OneDrive -> local"
-	@echo "  make local_to_OneDrive    # Synchronisation local -> OneDrive"
-	@echo "  make ManualSync DIRECTION=<from-onedrive|to-onedrive>"
+	@echo "  make Gdrive_to_local      # Synchronisation Google Drive -> local"
+	@echo "  make local_to_Gdrive      # Synchronisation local -> Google Drive"
+	@echo "  make ManualSync DIRECTION=<from-gdrive|to-gdrive|bidirectional>"
 
 ManualSync:
-	@if [[ "$(DIRECTION)" != "from-onedrive" && "$(DIRECTION)" != "to-onedrive" ]]; then \
-		echo "Erreur: DIRECTION doit être 'from-onedrive' ou 'to-onedrive'"; \
+	@if [[ "$(DIRECTION)" != "from-gdrive" && "$(DIRECTION)" != "to-gdrive" && "$(DIRECTION)" != "bidirectional" ]]; then \
+		echo "Erreur: DIRECTION doit être 'from-gdrive', 'to-gdrive' ou 'bidirectional'"; \
 		exit 1; \
 	fi
 	@echo "Suppression de l'ancien job s'il existe..."
 	@kubectl delete job $(JOB_NAME) -n $(NAMESPACE) --ignore-not-found --wait=true
 	@echo "Lancement du job de synchronisation manuelle ($(DIRECTION))..."
-	@sed "s/value: \"to-onedrive\"/value: \"$(DIRECTION)\"/" $(MANUAL_SYNC_MANIFEST) | kubectl apply -f -
+	@sed "s/value: \"bidirectional\"/value: \"$(DIRECTION)\"/" $(MANUAL_SYNC_MANIFEST) | kubectl apply -f -
 	@echo "Job lancé. Affichage des logs en direct..."
 	@kubectl wait -n $(NAMESPACE) --for=create pod -l job-name=$(JOB_NAME) --timeout=5m
 	@POD_NAME=$$(kubectl get pods -n $(NAMESPACE) -l job-name=$(JOB_NAME) --sort-by=.metadata.creationTimestamp -o name | tail -n 1 | cut -d/ -f2); \
@@ -48,8 +48,8 @@ ManualSync:
 	echo "Erreur: timeout en attente des logs du pod $$POD_NAME"; \
 	exit 1
 
-OneDrive_to_local:
-	@$(MAKE) ManualSync DIRECTION=from-onedrive
+Gdrive_to_local:
+	@$(MAKE) ManualSync DIRECTION=from-gdrive
 
-local_to_OneDrive:
-	@$(MAKE) ManualSync DIRECTION=to-onedrive
+local_to_Gdrive:
+	@$(MAKE) ManualSync DIRECTION=to-gdrive

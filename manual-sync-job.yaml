@@ -41,12 +41,12 @@ spec:
               value: "true"
             - name: RCLONE_CONFIG
               value: "/.config/rclone/rclone.conf"
-            - name: ONEDRIVE_PATH
-              value: "OneDrive:/3D/manifolds"
+            - name: GDRIVE_PATH
+              value: "Gdrive:/3D/manifolds"
             - name: LOCAL_PATH
               value: "/libraries/manyfold"
             - name: SYNC_DIRECTION
-              value: "to-onedrive"
+              value: "bidirectional"
             - name: BISYNC_WORKDIR
               value: "/var/lib/rclone/bisync"
           volumeMounts:

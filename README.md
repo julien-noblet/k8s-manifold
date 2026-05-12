@@ -9,7 +9,7 @@ This repository contains all the necessary Kubernetes manifests to deploy and ma
 - **Application Server**: Manyfold web application with health checks and resource management
 - **Database**: PostgreSQL with persistent storage
 - **Cache Layer**: Redis for session and job management
-- **Cloud Sync**: Automated OneDrive synchronization with rclone and bisync
+- **Cloud Sync**: Automated Google Drive synchronization with rclone and bisync
 - **Secrets Management**: SealedSecrets for secure credential handling
 - **GitOps**: ArgoCD for declarative, automated deployment management
 - **Image Updates**: Automated digest pinning and updates via GitHub Actions
@@ -119,7 +119,7 @@ Create the encrypted rclone configuration:
 ./scripts/create-rclone-secret.sh
 ```
 
-You'll be prompted to set up your OneDrive authentication.
+You'll be prompted to set up your Google Drive authentication.
 
 ### 3. Node Affinity
 
@@ -136,7 +136,7 @@ Modify this in the respective manifest files to match your node names.
 
 ### Automated Hourly Sync
 
-A CronJob automatically syncs libraries from/to OneDrive every hour:
+A CronJob automatically syncs libraries from/to Google Drive every hour:
 
 ```yaml
 schedule: "0 */1 * * *"
