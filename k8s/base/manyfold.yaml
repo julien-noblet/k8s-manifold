@@ -81,9 +81,6 @@ spec:
               cpu: 100m
               memory: 2Gi
       volumes:
-        - name: libraries-old
-          persistentVolumeClaim:
-            claimName: manyfold-libraries-pvc
         - name: libraries
           persistentVolumeClaim:
             claimName: manyfold-libraries2-pvc
