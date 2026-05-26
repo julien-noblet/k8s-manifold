@@ -6,8 +6,6 @@ metadata:
 spec:
   template:
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: aspire3
       restartPolicy: OnFailure
       securityContext:
         runAsUser: 1000
