@@ -59,6 +59,8 @@ spec:
           volumeMounts:
             - name: libraries
               mountPath: /libraries
+            - name: libraries-old
+              mountPath: /libraries-old
           livenessProbe:
             httpGet:
               path: /health
@@ -72,9 +74,12 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 10
       volumes:
-        - name: libraries
+        - name: libraries-old
           persistentVolumeClaim:
             claimName: manyfold-libraries-pvc
+        - name: libraries
+          persistentVolumeClaim:
+            claimName: manyfold-libraries2-pvc
 ---
 apiVersion: v1
 kind: Service
