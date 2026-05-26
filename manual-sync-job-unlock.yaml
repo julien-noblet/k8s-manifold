@@ -76,7 +76,7 @@ spec:
       volumes:
         - name: libraries
           persistentVolumeClaim:
-            claimName: manyfold-libraries-pvc
+            claimName: manyfold-libraries2-pvc
         - name: rclone-config
           secret:
             secretName: rclone-config
