@@ -74,10 +74,10 @@ spec:
           resources:
             limits:
               cpu: 1000m
-              memory: 2Gi
+              memory: 1536Mi
             requests:
               cpu: 100m
-              memory: 2Gi
+              memory: 1536Mi
       volumes:
         - name: libraries
           persistentVolumeClaim:
