@@ -73,6 +73,13 @@ spec:
               port: 3214
             initialDelaySeconds: 30
             periodSeconds: 10
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+            requests:
+              cpu: 100m
+              memory: 2Gi
       volumes:
         - name: libraries-old
           persistentVolumeClaim:
@@ -80,6 +87,7 @@ spec:
         - name: libraries
           persistentVolumeClaim:
             claimName: manyfold-libraries2-pvc
+        
 ---
 apiVersion: v1
 kind: Service
