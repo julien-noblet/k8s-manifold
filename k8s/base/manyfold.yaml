@@ -76,7 +76,7 @@ spec:
               cpu: 1000m
               memory: 1536Mi
             requests:
-              cpu: 100m
+              cpu: 1000m
               memory: 1536Mi
       volumes:
         - name: libraries

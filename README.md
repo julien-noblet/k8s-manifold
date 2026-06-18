@@ -195,6 +195,51 @@ You can override that with the standard PostgreSQL variables `PGHOST`, `PGPORT`,
 
 If the target database does not exist yet, the script creates it automatically.
 
+### Recover Postgres PVC After Longhorn fsck Errors
+
+If PostgreSQL stays Pending with events like `MountVolume.MountDevice failed` and `UNEXPECTED INCONSISTENCY; RUN fsck MANUALLY`, repair the filesystem on the Longhorn block device.
+
+1. Stop write traffic:
+
+```bash
+kubectl -n manyfold scale deploy manyfold --replicas=0
+kubectl -n manyfold scale deploy manyfold-postgres --replicas=0
+```
+
+2. Identify the bound PV/PVC volume ID:
+
+```bash
+kubectl -n manyfold get pvc manyfold-postgres-pvc -o jsonpath='{.spec.volumeName}{"\n"}'
+```
+
+3. Take a Longhorn snapshot (recommended) before any repair.
+
+4. Run manual fsck on the node where the volume is attached:
+
+```bash
+sudo e2fsck -f /dev/longhorn/<volume-id>
+# or non-interactive repair
+sudo e2fsck -fy /dev/longhorn/<volume-id>
+```
+
+5. Start PostgreSQL, then Manyfold:
+
+```bash
+kubectl -n manyfold scale deploy manyfold-postgres --replicas=1
+kubectl -n manyfold rollout status deploy manyfold-postgres
+kubectl -n manyfold scale deploy manyfold --replicas=1
+```
+
+6. Verify pod and logs:
+
+```bash
+kubectl -n manyfold get pods -o wide
+kubectl -n manyfold describe pod -l app=manyfold-postgres
+kubectl -n manyfold logs deploy/manyfold-postgres --tail=200
+```
+
+Tip: this repository sets PostgreSQL deployment strategy to `Recreate` to reduce RWO multi-attach races during updates.
+
 *** Add File: /home/julien/projects/k8s/manifolds/scripts/restore-postgres.sh
 #!/bin/bash
 set -euo pipefail
