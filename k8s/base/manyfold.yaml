@@ -61,6 +61,8 @@ spec:
             capabilities:
               drop:
                 - ALL
+              add:
+                - CHOWN
           env:
             - name: PUID
               value: "1000"
