@@ -63,6 +63,8 @@ spec:
                 - ALL
               add:
                 - CHOWN
+                - SETUID
+                - SETGID
           env:
             - name: PUID
               value: "1000"
