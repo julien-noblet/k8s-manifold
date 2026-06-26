@@ -16,15 +16,36 @@ spec:
       labels:
         app: manyfold-redis
     spec:
+      serviceAccountName: manyfold-workload
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 999
+        runAsNonRoot: true
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis
           image: redis:7.2-alpine
           ports:
-            - containerPort: 6379
+            - name: redis
+              containerPort: 6379
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           livenessProbe:
             exec:
               command: ["redis-cli", "ping"]
             initialDelaySeconds: 20
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
             periodSeconds: 10
           resources:
             limits:
@@ -43,5 +64,6 @@ spec:
   selector:
     app: manyfold-redis
   ports:
-    - port: 6379
-      targetPort: 6379
+    - name: redis
+      port: 6379
+      targetPort: redis

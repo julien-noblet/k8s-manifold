@@ -16,11 +16,27 @@ spec:
       labels:
         app: manyfold
     spec:
+      serviceAccountName: manyfold-workload
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsNonRoot: true
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: manyfold
           image: ghcr.io/manyfold3d/manyfold:0.138.0
           ports:
-            - containerPort: 3214
+            - name: http
+              containerPort: 3214
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: PUID
               value: "1000"
@@ -57,18 +73,16 @@ spec:
           volumeMounts:
             - name: libraries
               mountPath: /libraries
-            - name: libraries-old
-              mountPath: /libraries-old
           livenessProbe:
             httpGet:
               path: /health
-              port: 3214
+              port: http
             initialDelaySeconds: 300
             periodSeconds: 30
           readinessProbe:
             httpGet:
               path: /health
-              port: 3214
+              port: http
             initialDelaySeconds: 30
             periodSeconds: 10
           resources:
@@ -93,5 +107,6 @@ spec:
   selector:
     app: manyfold
   ports:
-    - port: 3214
-      targetPort: 3214
+    - name: http
+      port: 3214
+      targetPort: http

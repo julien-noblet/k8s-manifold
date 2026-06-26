@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - namespace.yaml
+- serviceaccount.yaml
 - sealed-secrets.yaml
 - sealed-secret-rclone.yaml
 - pvcs.yaml
@@ -9,6 +10,8 @@ resources:
 - postgres.yaml
 - redis.yaml
 - manyfold.yaml
+- poddisruptionbudgets.yaml
+- networkpolicy.yaml
 - ingressroute.yaml
 - configmap-rclone-sync.yaml
 - cronjob-sync.yaml

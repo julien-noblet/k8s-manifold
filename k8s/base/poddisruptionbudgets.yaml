@@ -1,0 +1,32 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: manyfold-pdb
+  namespace: manyfold
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: manyfold
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: manyfold-postgres-pdb
+  namespace: manyfold
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: manyfold-postgres
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: manyfold-redis-pdb
+  namespace: manyfold
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: manyfold-redis
