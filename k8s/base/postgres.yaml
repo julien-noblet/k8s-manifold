@@ -28,6 +28,33 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        - name: fix-postgres-permissions
+          image: busybox:1.36
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              mkdir -p /var/lib/postgresql/data/pgdata /var/run/postgresql
+              chown -R 999:999 /var/lib/postgresql/data /var/run/postgresql
+              chmod 700 /var/lib/postgresql/data/pgdata
+              chmod 775 /var/run/postgresql
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data/
+            - name: postgres-run
+              mountPath: /var/run/postgresql
       containers:
         - name: postgres
           image: pgautoupgrade/pgautoupgrade:16-alpine
@@ -76,6 +103,8 @@ spec:
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data/
+            - name: postgres-run
+              mountPath: /var/run/postgresql
           resources:
             limits:
               cpu: 500m
@@ -87,6 +116,8 @@ spec:
         - name: postgres-data
           persistentVolumeClaim:
             claimName: manyfold-postgres-pvc
+        - name: postgres-run
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
