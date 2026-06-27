@@ -6,7 +6,7 @@ metadata:
   labels:
     app: manyfold-sync
 spec:
-  schedule: "0 */1 * * *"  # Toutes les heures
+  schedule: "0 */1 * * *" # Toutes les heures
   suspend: false
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 1
@@ -90,8 +90,8 @@ spec:
                   value: "/var/lib/rclone/bisync"
               resources:
                 requests:
-                  cpu: "1000m"
-                  memory: "512Mi"
+                  cpu: "256m"
+                  memory: "256Mi"
                 limits:
                   cpu: "1000m"
                   memory: "512Mi"
