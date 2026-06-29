@@ -6,6 +6,16 @@ metadata:
 spec:
   template:
     spec:
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: app
+                    operator: In
+                    values:
+                      - manyfold
+              topologyKey: kubernetes.io/hostname
       serviceAccountName: manyfold-workload
       automountServiceAccountToken: false
       restartPolicy: OnFailure
