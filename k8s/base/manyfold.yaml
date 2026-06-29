@@ -41,14 +41,14 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - fbx1
+                      - ender3
             - weight: 10
               preference:
                 matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - ender3
+                      - fbx1
       serviceAccountName: manyfold-workload
       automountServiceAccountToken: false
 
