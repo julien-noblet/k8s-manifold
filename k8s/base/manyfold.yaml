@@ -18,6 +18,16 @@ spec:
       labels:
         app: manyfold
     spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/arch
+                    operator: In
+                    values:
+                      - amd64
       serviceAccountName: manyfold-workload
       automountServiceAccountToken: false
 
