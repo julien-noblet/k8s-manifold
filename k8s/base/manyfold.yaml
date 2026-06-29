@@ -31,24 +31,10 @@ spec:
             - weight: 50
               preference:
                 matchExpressions:
-                  - key: kubernetes.io/hostname
+                  - key: kubernetes.io/arch
                     operator: In
                     values:
-                      - k3spi
-            - weight: 20
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - ender3
-            - weight: 10
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - fbx1
+                      - arm64
       serviceAccountName: manyfold-workload
       automountServiceAccountToken: false
 
