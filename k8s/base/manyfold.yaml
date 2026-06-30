@@ -99,8 +99,8 @@ spec:
               cpu: 1000m
               memory: 1536Mi
             requests:
-              cpu: 1000m
-              memory: 1536Mi
+              cpu: 100m
+              memory: 1280Mi
       volumes:
         - name: libraries
           persistentVolumeClaim:
