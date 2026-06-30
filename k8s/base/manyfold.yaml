@@ -24,14 +24,14 @@ spec:
             - weight: 100
               preference:
                 matchExpressions:
-                  - key: kubernetes.io/arch
+                  - key: beta.kubernetes.io/arch
                     operator: In
                     values:
                       - amd64
             - weight: 50
               preference:
                 matchExpressions:
-                  - key: kubernetes.io/arch
+                  - key: beta.kubernetes.io/arch
                     operator: In
                     values:
                       - arm64
