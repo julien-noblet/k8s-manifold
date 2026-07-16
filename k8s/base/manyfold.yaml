@@ -96,11 +96,11 @@ spec:
             periodSeconds: 10
           resources:
             limits:
+              cpu: 2000m
+              memory: 4096Mi
+            requests:
               cpu: 1000m
               memory: 2048Mi
-            requests:
-              cpu: 800m
-              memory: 1536Mi
       volumes:
         - name: libraries
           persistentVolumeClaim:
