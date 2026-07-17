@@ -6,7 +6,7 @@ metadata:
   labels:
     app: manyfold-sync
 spec:
-  schedule: "*/1 * * * *" # Toutes les minutes (temporaire pour test)
+  schedule: "0 */1 * * *" # Toutes les heures
   suspend: false
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 1
