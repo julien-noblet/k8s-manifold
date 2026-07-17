@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: manyfold-libraries2-pvc
+  name: manyfold-library-pvc
   namespace: manyfold
 spec:
   accessModes:

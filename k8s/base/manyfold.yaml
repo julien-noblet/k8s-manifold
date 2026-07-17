@@ -104,7 +104,7 @@ spec:
       volumes:
         - name: libraries
           persistentVolumeClaim:
-            claimName: manyfold-libraries2-pvc
+            claimName: manyfold-library-pvc
         - name: run-tmp
           emptyDir: {}
         
