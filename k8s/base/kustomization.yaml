@@ -14,7 +14,6 @@ resources:
 - networkpolicy.yaml
 - ingressroute.yaml
 - configmap-rclone-sync.yaml
-- cronjob-sync.yaml
 images:
 - name: ghcr.io/manyfold3d/manyfold
   digest: sha256:deea85f2e0e885b9bc80fa5056c705f221d24cabd709b724b76ae8ad77d7bc37
