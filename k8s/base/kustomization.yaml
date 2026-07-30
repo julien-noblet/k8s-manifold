@@ -16,6 +16,6 @@ resources:
 - configmap-rclone-sync.yaml
 images:
 - name: ghcr.io/manyfold3d/manyfold
-  digest: sha256:deea85f2e0e885b9bc80fa5056c705f221d24cabd709b724b76ae8ad77d7bc37
+  digest: sha256:d95c336ea879ef06ba07a8136c6516c8e4b65dfce1777cb355fa0b727fa541c1
 - name: redis
   digest: sha256:05a97a479bc73de66f087dc05b569010772880f778cc8671fa6b8aadee32e5c6
