@@ -1,4 +1,4 @@
-SHELL := /bin/bash
+SHELL := bash
 
 NAMESPACE ?= manyfold
 JOB_NAME ?= manyfold-sync-force-resync

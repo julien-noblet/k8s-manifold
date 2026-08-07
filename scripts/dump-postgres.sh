@@ -6,7 +6,6 @@ LABEL_SELECTOR="app=manyfold-postgres"
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 DEFAULT_OUTPUT="manyfold-${TIMESTAMP}.dump.gz"
 OUTPUT_PATH="${1:-$DEFAULT_OUTPUT}"
-SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
 if [[ $(basename "$PWD") == "scripts" ]]; then
     cd ..
@@ -53,7 +52,7 @@ fi
 echo "Pod PostgreSQL actif sélectionné: $POD_NAME"
 
 echo "Création du dump PostgreSQL vers $OUTPUT_PATH..."
-kubectl exec -n "$NAMESPACE" "$POD_NAME" -- sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" exec pg_dump --format=custom --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip -c > "$OUTPUT_PATH"
+kubectl exec -n "$NAMESPACE" "$POD_NAME" -- sh -c "PGPASSWORD=\"\$POSTGRES_PASSWORD\" exec pg_dump --format=custom --no-owner --no-privileges -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"" | gzip -c > "$OUTPUT_PATH"
 
 if [[ ! -s "$OUTPUT_PATH" ]]; then
     echo "Erreur: le dump a échoué ou le fichier est vide."
