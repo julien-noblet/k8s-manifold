@@ -17,6 +17,11 @@ spec:
     metadata:
       labels:
         app: manyfold-postgres
+      annotations:
+        pre.hook.backup.velero.io/container: postgres
+        pre.hook.backup.velero.io/command: '["/bin/sh", "-c", "psql -U ${POSTGRES_USER:-manyfold} -d ${POSTGRES_DB:-manyfold} -c \"CHECKPOINT;\""]'
+        pre.hook.backup.velero.io/timeout: 30s
+        pre.hook.backup.velero.io/on-error: Fail
     spec:
       serviceAccountName: manyfold-workload
       automountServiceAccountToken: false

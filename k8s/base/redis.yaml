@@ -15,6 +15,11 @@ spec:
     metadata:
       labels:
         app: manyfold-redis
+      annotations:
+        pre.hook.backup.velero.io/container: redis
+        pre.hook.backup.velero.io/command: '["/bin/sh", "-c", "redis-cli save"]'
+        pre.hook.backup.velero.io/timeout: 30s
+        pre.hook.backup.velero.io/on-error: Continue
     spec:
       serviceAccountName: manyfold-workload
       automountServiceAccountToken: false
