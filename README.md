@@ -64,36 +64,29 @@ kubectl apply -k k8s/overlays/prod
 
 ```
 k8s-manifold/
-├── argocd/
-│   ├── application.yaml           # ArgoCD Application manifest
-│   └── repository-secret.template.yaml # ArgoCD private Git repository credentials template
 ├── k8s/
 │   ├── base/                      # Kustomize base manifests
 │   │   ├── namespace.yaml
 │   │   ├── manyfold.yaml          # Main Deployment + Service
 │   │   ├── postgres.yaml          # PostgreSQL Deployment + Service
 │   │   ├── redis.yaml             # Redis Deployment + Service
-│   │   ├── pvcs.yaml              # PersistentVolumeClaims
-│   │   ├── pvc-bisync.yaml        # Bisync workdir PVC
+│   │   ├── pvcs.yaml              # PersistentVolumeClaims (including bisync workdir)
 │   │   ├── ingressroute.yaml      # Traefik IngressRoute
 │   │   ├── sealed-secrets.yaml    # Encrypted secrets
 │   │   ├── sealed-secret-rclone.yaml # Encrypted rclone config
-│   │   ├── cronjob-sync.yaml      # Hourly sync CronJob
 │   │   ├── configmap-rclone-sync.yaml # Sync script
-│   │   ├── kustomization.yaml     # Kustomize configuration with image digests
+│   │   └── kustomization.yaml     # Kustomize configuration with image digests
 │   └── overlays/
 │       └── prod/                  # Production overlay
 │           └── kustomization.yaml
 ├── scripts/
 │   ├── init-sealed-secrets.sh     # Generate SealedSecrets
 │   ├── create-rclone-secret.sh    # Create rclone config secret
-│   └── run-unlock-job.sh          # Run unlock synchronization job
-├── .github/
-│   └── scripts/
-│       └── check_update_images.py # GitHub Action for image updates
-├── images.yaml                    # Image tracking configuration
+│   ├── dump-postgres.sh           # Dump PostgreSQL database
+│   └── restore-postgres.sh        # Restore PostgreSQL database
+├── Makefile                       # Manual sync & resync tasks
 ├── manual-sync-job.yaml           # Manual sync job
-└── manual-sync-job-unlock.yaml    # Manual sync with lock cleanup
+└── renovate.json                  # Automated dependency & image updates
 ```
 
 ## ⚙️ Configuration
@@ -146,16 +139,18 @@ Edit `k8s/base/cronjob-sync.yaml` to change the schedule.
 
 ### Manual Synchronization
 
-Trigger an immediate sync:
+Trigger an immediate sync (bidirectional with automatic unlock):
 
 ```bash
-./scripts/run-unlock-job.sh
+make resync
 ```
 
-Monitor logs:
+Or trigger a directional sync:
 
 ```bash
-kubectl logs -n manyfold -f job/manyfold-sync-force-resync-unlock
+make Gdrive_to_local
+# or
+make local_to_Gdrive
 ```
 
 ### Retrieve Database Credentials
@@ -240,83 +235,6 @@ kubectl -n manyfold logs deploy/manyfold-postgres --tail=200
 
 Tip: this repository sets PostgreSQL deployment strategy to `Recreate` to reduce RWO multi-attach races during updates.
 
-*** Add File: /home/julien/projects/k8s/manifolds/scripts/restore-postgres.sh
-#!/bin/bash
-set -euo pipefail
-
-if [[ $# -lt 1 ]]; then
-  echo "Usage: $0 <dump-file(.dump|.dump.gz)>"
-  exit 1
-fi
-
-DUMP_PATH="$1"
-TARGET_HOST="${PGHOST:-localhost}"
-TARGET_PORT="${PGPORT:-5432}"
-TARGET_USER="${PGUSER:-manyfold}"
-TARGET_DB="${PGDATABASE:-manyfold}"
-TEMP_DUMP=""
-
-if [[ "$DUMP_PATH" != /* ]]; then
-  DUMP_PATH="$PWD/$DUMP_PATH"
-fi
-
-if [[ ! -f "$DUMP_PATH" ]]; then
-  echo "Erreur: fichier introuvable: $DUMP_PATH"
-  exit 1
-fi
-
-if ! command -v pg_restore &> /dev/null; then
-  echo "Erreur: pg_restore n'est pas installé."
-  exit 1
-fi
-
-if ! command -v psql &> /dev/null; then
-  echo "Erreur: psql n'est pas installé."
-  exit 1
-fi
-
-cleanup() {
-  if [[ -n "$TEMP_DUMP" && -f "$TEMP_DUMP" ]]; then
-    rm -f "$TEMP_DUMP"
-  fi
-}
-
-trap cleanup EXIT
-
-RESTORE_SOURCE="$DUMP_PATH"
-if [[ "$DUMP_PATH" == *.gz ]]; then
-  if ! command -v gzip &> /dev/null; then
-    echo "Erreur: gzip n'est pas installé."
-    exit 1
-  fi
-
-  TEMP_DUMP="$(mktemp)"
-  gzip -dc "$DUMP_PATH" > "$TEMP_DUMP"
-  RESTORE_SOURCE="$TEMP_DUMP"
-fi
-
-echo "Vérification de l'accès PostgreSQL sur $TARGET_HOST:$TARGET_PORT..."
-psql -h "$TARGET_HOST" -p "$TARGET_PORT" -U "$TARGET_USER" -d postgres -c '\q' > /dev/null
-
-echo "Création de la base $TARGET_DB si nécessaire..."
-if ! psql -h "$TARGET_HOST" -p "$TARGET_PORT" -U "$TARGET_USER" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$TARGET_DB'" | grep -qx '1'; then
-  psql -h "$TARGET_HOST" -p "$TARGET_PORT" -U "$TARGET_USER" -d postgres -c "CREATE DATABASE \"$TARGET_DB\""
-fi
-
-echo "Restauration du dump dans $TARGET_DB..."
-pg_restore \
-  -h "$TARGET_HOST" \
-  -p "$TARGET_PORT" \
-  -U "$TARGET_USER" \
-  -d "$TARGET_DB" \
-  --clean \
-  --if-exists \
-  --no-owner \
-  --no-privileges \
-  "$RESTORE_SOURCE"
-
-echo "Restauration terminée dans $TARGET_DB"
-
 ## 🖼️ Accessing Manyfold
 
 ### Via Traefik Ingress
@@ -358,18 +276,9 @@ kubectl port-forward -n manyfold svc/manyfold 3214:3214
 - **Non-Root Execution**: Containers run as UID 1000
 - **Pod Security Context**: Enforced user/group context
 
-## 🤖 Automated Image Updates
+## 🤖 Automated Image & Dependency Updates
 
-The GitHub Actions workflow automatically:
-
-1. Tracks configured image tags (defined in `images.yaml`)
-2. Fetches current digest hashes using skopeo
-3. Updates `k8s/base/kustomization.yaml` with pinned digests
-4. Creates a pull request for review and merge
-
-**Workflow file**: `.github/workflows/` (check your repository)
-
-**Configuration**: Edit `images.yaml` to track additional images.
+Automated updates are handled natively by Renovate (`renovate.json`), tracking image digests in `k8s/base/kustomization.yaml` and standard dependencies.
 
 ## 🐛 Troubleshooting
 

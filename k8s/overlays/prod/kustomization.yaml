@@ -3,13 +3,3 @@ kind: Kustomization
 
 resources:
   - ../../base
-
-# Exemple de patch pour changer le domaine en prod
-# patches:
-#   - target:
-#       kind: IngressRoute
-#       name: manyfold-ingress
-#     patch: |-
-#       - op: replace
-#         path: /spec/routes/0/match
-#         value: Host(`manyfold.mon-domaine.com`)
