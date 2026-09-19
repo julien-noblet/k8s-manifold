@@ -1,3 +1,5 @@
 argocd/repository-secret.yaml
 manyfold-*.dump.gz
 .direnv
+result
+result-*
