@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
 
 # Vérifier les arguments
@@ -21,11 +21,21 @@ if [[ $(basename "$PWD") == "scripts" ]]; then
 fi
 
 echo "Chiffrement de la configuration Rclone..."
+KUBESEAL_CMD="kubeseal"
+if ! command -v kubeseal &>/dev/null; then
+    if command -v nix &>/dev/null; then
+        KUBESEAL_CMD="nix run nixpkgs#kubeseal --"
+    else
+        echo "Erreur: 'kubeseal' n'est pas installé." >&2
+        exit 1
+    fi
+fi
+
 kubectl create secret generic rclone-config \
     --namespace manyfold \
     --from-file=rclone.conf="$RCLONE_CONF_PATH" \
     --dry-run=client -o yaml | \
-kubeseal \
+$KUBESEAL_CMD \
     --format=yaml \
     --controller-name=sealed-secrets \
     --controller-namespace=kube-system > k8s/base/sealed-secret-rclone.yaml
