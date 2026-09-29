@@ -15,10 +15,8 @@ if [ ! -f "$RCLONE_CONF_PATH" ]; then
     exit 1
 fi
 
-# Se placer à la racine du projet si le script est lancé depuis le dossier scripts
-if [[ $(basename "$PWD") == "scripts" ]]; then
-    cd ..
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 echo "Chiffrement de la configuration Rclone..."
 KUBESEAL_CMD="kubeseal"
@@ -38,6 +36,6 @@ kubectl create secret generic rclone-config \
 $KUBESEAL_CMD \
     --format=yaml \
     --controller-name=sealed-secrets \
-    --controller-namespace=kube-system > k8s/base/sealed-secret-rclone.yaml
+    --controller-namespace=kube-system > "$PROJECT_ROOT/k8s/base/sealed-secret-rclone.yaml"
 
-echo "✅ SealedSecret généré avec succès dans k8s/base/sealed-secret-rclone.yaml"
+echo "✅ SealedSecret généré avec succès dans $PROJECT_ROOT/k8s/base/sealed-secret-rclone.yaml"
