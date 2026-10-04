@@ -18,6 +18,7 @@ spec:
       labels:
         app: manyfold-postgres
       annotations:
+        dscp-marker.io/class: "CS0"
         pre.hook.backup.velero.io/container: postgres
         pre.hook.backup.velero.io/command: '["/bin/sh", "-c", "psql -U ${POSTGRES_USER:-manyfold} -d ${POSTGRES_DB:-manyfold} -c \"CHECKPOINT;\""]'
         pre.hook.backup.velero.io/timeout: 30s

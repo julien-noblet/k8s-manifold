@@ -16,6 +16,7 @@ spec:
       labels:
         app: manyfold-redis
       annotations:
+        dscp-marker.io/class: "CS0"
         pre.hook.backup.velero.io/container: redis
         pre.hook.backup.velero.io/command: '["/bin/sh", "-c", "redis-cli save"]'
         pre.hook.backup.velero.io/timeout: 30s
