@@ -5,6 +5,9 @@ metadata:
   namespace: manyfold
 spec:
   template:
+    metadata:
+      annotations:
+        dscp-marker.io/class: "CS1"
     spec:
       affinity:
         podAffinity:
