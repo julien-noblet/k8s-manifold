@@ -18,7 +18,7 @@ spec:
       labels:
         app: manyfold
       annotations:
-        dscp-marker.io/class: "CS0"
+        dscp-marker.io/class: "AF21"
     spec:
       serviceAccountName: manyfold-workload
       automountServiceAccountToken: false
