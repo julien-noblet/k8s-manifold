@@ -69,9 +69,8 @@ spec:
               mountPath: /libraries
             - name: run-tmp
               mountPath: /run
-        - name: plugins
-          persistentVolumeClaim:
-            claimName: manyfold-plugins-pvc
+            - name: plugins
+              mountPath: /usr/src/app/plugins
           livenessProbe:
             httpGet:
               path: /health
