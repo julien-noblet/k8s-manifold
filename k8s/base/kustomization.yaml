@@ -8,6 +8,7 @@ resources:
 - pvcs.yaml
 - postgres.yaml
 - redis.yaml
+- flaresolverr.yaml
 - manyfold.yaml
 - networkpolicy.yaml
 - ingressroute.yaml
