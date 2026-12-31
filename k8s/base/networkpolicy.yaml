@@ -12,6 +12,7 @@ spec:
           - manyfold
           - manyfold-postgres
           - manyfold-redis
+          - flaresolverr
   policyTypes:
     - Ingress
     - Egress
