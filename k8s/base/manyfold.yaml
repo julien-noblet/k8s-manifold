@@ -62,11 +62,16 @@ spec:
               value: "2"
             - name: MULTIUSER
               value: "enabled"
+            - name: PLUGINS_PATH
+              value: "/usr/src/app/plugins"
           volumeMounts:
             - name: libraries
               mountPath: /libraries
             - name: run-tmp
               mountPath: /run
+        - name: plugins
+          persistentVolumeClaim:
+            claimName: manyfold-plugins-pvc
           livenessProbe:
             httpGet:
               path: /health
@@ -92,6 +97,9 @@ spec:
             claimName: manyfold-library-pvc
         - name: run-tmp
           emptyDir: {}
+        - name: plugins
+          persistentVolumeClaim:
+            claimName: manyfold-plugins-pvc
         
 ---
 apiVersion: v1
